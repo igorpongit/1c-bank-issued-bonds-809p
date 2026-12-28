@@ -7,44 +7,45 @@
 ## 1. Схема потоков документов и процессов (Жизненный цикл выпуска)
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px'}, 'flowchart': {'nodeSpacing': 25, 'rankSpacing': 30, 'htmlLabels': true}}}%%
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px'}, 'flowchart': {'nodeSpacing': 25, 'rankSpacing': 30, 'padding': 16, 'htmlLabels': true}}}%%
 flowchart TD
     subgraph Init["1. Подготовка выпуска и счетов (809-П)"]
-        MOEX["MOEX ISS API<br/>(ФМ_ИнтеграцияISS)"]
-        MOEX -->|Параметры и<br/>номинал линкера| SprCB[("Справочник.<br/>СобственныеЦБ   ")]
-        MOEX -->|Купонные<br/>периоды| RegKupons[("РегистрСведений.<br/>ГрафикКупонов   ")]
-        SprCB --> DocVypusk["Документ. ВыпускСЦБ<br/>Дт 90701 — Кт 99999   "]
-        DocVypusk -->|На основании| DocLS["Документ. ЛицевыеСчета<br/>Генерация 20-зн. счетов   "]
-        DocLS -->|Создаёт счета| SprLS[("Справочник. ЛицевыеСчета<br/>(Субконто 3)   ")]
+        MOEX["MOEX ISS API<br/>ФМ_ИнтеграцияISS&nbsp;&nbsp;&nbsp;"]
+        MOEX -->|Параметры и<br/>номинал линкера| SprCB[("Справочник.<br/>СобственныеЦБ&nbsp;&nbsp;&nbsp;")]
+        MOEX -->|Купонные<br/>периоды| RegKupons[("РегистрСведений.<br/>ГрафикКупонов&nbsp;&nbsp;&nbsp;")]
+        SprCB --> DocVypusk["Документ. ВыпускСЦБ<br/>Дт 90701 — Кт 99999&nbsp;&nbsp;&nbsp;"]
+        DocVypusk -->|На основании| DocLS["Документ. ЛицевыеСчета<br/>Генерация 20-зн. счетов&nbsp;&nbsp;&nbsp;"]
+        DocLS -->|Создаёт счета| SprLS[("Справочник. ЛицевыеСчета<br/>(Субконто 3)&nbsp;&nbsp;&nbsp;")]
     end
 
     subgraph Trade["2. Размещение выпуска (Т0 и Т+)"]
         DocVypusk --> DealChoice{"Тип расчётов<br/>при размещении"}
-        DealChoice -->|Сделка Т+| DocZabalans["Документ. ПродажаСЦБЗабаланс<br/>Дт 93301/93302 — Кт 96303   "]
-        DocZabalans -->|Создаёт Т+| DocSale["Документ. ПродажаСЦБ<br/>(ОбъектУчета / Транш)   "]
+        DealChoice -->|Сделка Т+| DocZabalans["ПродажаСЦБЗабаланс<br/>Дт 93301/93302 — Кт 96303&nbsp;&nbsp;&nbsp;"]
+        DocZabalans -->|Создаёт Т+| DocSale["Документ. ПродажаСЦБ<br/>ОбъектУчета / Транш&nbsp;&nbsp;&nbsp;"]
         DealChoice -->|Прямая сделка Т0| DocSale
 
-        DocSale -->|Расчёт ЭПС| DocEPS["ГрафикАмортизацииСЦБ<br/>Лин. дисконт + Plug ЭПС   "]
-        DocSale -->|Открытие транша| RegTekSved[("ТекущиеСведения<br/>ПоОбъектуУчета   ")]
-        DocSale -->|Проводки Т+| PostSale["Дт 47408 — Кт 520xx/52901<br/>Дисконт/Премия + НКД   "]
+        DocSale -->|Расчёт ЭПС| DocEPS["ГрафикАмортизацииСЦБ<br/>Лин. дисконт + Plug ЭПС&nbsp;&nbsp;&nbsp;"]
+        DocSale -->|Открытие транша| RegTekSved[("ТекущиеСведения<br/>ПоОбъектуУчета&nbsp;&nbsp;&nbsp;")]
+        DocSale -->|Проводки Т+| PostSale["Дт 47408 — Кт 520xx/52901<br/>Дисконт / Премия + НКД&nbsp;&nbsp;&nbsp;"]
     end
 
     subgraph EOD["3. Закрытие операционного дня (604-П)"]
-        RegTekSved --> Reglament["Обработка.<br/>УправлениеПортфелем   "]
-        Reglament --> StepSrok["ИзменениеСрокаПоСЦБ<br/>52005 → 52004 → 52001   "]
-        Reglament --> StepReval["ПереоценкаВалюты<br/>Курс Биржевой → 70601/70606   "]
-        Reglament --> StepNach["НачисленияПоСЦБ<br/>Купон: 70606 → 52501<br/>Лин. дисконт: 70606 → ...002<br/>Plug ЭПС: 47446 / 47451<br/>Накануне выплаты → 524xx   "]
-        StepNach --> StepVypl["ПогашенияИВыплаты<br/>Дт 52401/52402 — Кт 47407<br/>(линкер: + 47446 → 52401)   "]
+        RegTekSved --> Reglament["Обработка.<br/>УправлениеПортфелем&nbsp;&nbsp;&nbsp;"]
+        Reglament --> StepSrok["ИзменениеСрокаПоСЦБ<br/>52005 → 52004 → 52001&nbsp;&nbsp;&nbsp;"]
+        Reglament --> StepReval["ПереоценкаВалюты<br/>Курс Биржевой → 70601/70606&nbsp;&nbsp;&nbsp;"]
+        Reglament --> StepNach["НачисленияПоСЦБ<br/>Купон: 70606 → 52501<br/>Дисконт: 70606 → ...002<br/>Plug: 47446 / 47451<br/>К исполнению → 524xx&nbsp;&nbsp;&nbsp;"]
+        StepNach --> StepVypl["ПогашенияИВыплаты<br/>Дт 52401/52402 — Кт 47407<br/>Линкер: + 47446 → 52401&nbsp;&nbsp;&nbsp;"]
     end
 
-    subgraph Buyback["4. Досрочный выкуп и учётный контур"]
-        RegTekSved -.-> DocVykup["Документ. ВыкупСЦБ<br/>ФИФО / ЛИФО через 52999   "]
-        PostSale & StepSrok & StepReval & StepVypl & DocVykup --> RegBuh[("РегистрБухгалтерии.<br/>Хозрасчетный   ")]
-        RegBuh <-->|"Транзит 47408 / 47407<br/>(Только обороты)"| ABS["Внешняя АБС<br/>(Корсчета 30102)   "]
+    subgraph Buyback["4. Досрочный выкуп и шлюз АБС"]
+        RegTekSved -.-> DocVykup["Документ. ВыкупСЦБ<br/>ФИФО / ЛИФО через 52999&nbsp;&nbsp;&nbsp;"]
+        PostSale & StepSrok & StepReval & StepVypl & DocVykup --> RegBuh[("РегистрБухгалтерии.<br/>Хозрасчетный&nbsp;&nbsp;&nbsp;")]
+        RegBuh <-->|"Транзит 47408 / 47407<br/>(Только обороты)"| ABS["Внешняя АБС<br/>Корсчета 30102&nbsp;&nbsp;&nbsp;"]
     end
 
     DocEPS -.-> StepNach
 ```
+
 
 
 ---
