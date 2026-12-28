@@ -21,7 +21,7 @@
     'htmlLabels': true,
     'nodeSpacing': 45,
     'rankSpacing': 50,
-    'padding': 14,
+    'padding': 12,
     'curve': 'basis'
   }
 }}%%
@@ -34,11 +34,11 @@ flowchart TD
     classDef docr fill:#fff8e8,stroke:#d4b350,stroke-width:1.2px,stroke-dasharray:4 3;
 
     subgraph Init["1. Подготовка выпуска и счетов · 809-П"]
-        MOEX["MOEX ISS API<br/>ФМ_ИнтеграцияISS"]
-        SprCB[("Справочник.<br/>СобственныеЦБ")]
-        RegKupons[("РегистрСведений.<br/>ГрафикКупонов")]
-        DocVypusk["Документ. ВыпускСЦБ<br/>Дт 90701 — Кт 99999"]
-        DocLS["Документ. ЛицевыеСчета<br/>Генерация 20-зн. счетов"]
+        MOEX["MOEX ISS API<br/>ФМ_Интеграция<br/>ISS"]
+        SprCB[("Справочник.<br/>Собственные<br/>ЦБ")]
+        RegKupons[("Регистр<br/>Сведений.<br/>ГрафикКупонов")]
+        DocVypusk["Документ.<br/>ВыпускСЦБ<br/>Дт 90701 — Кт 99999"]
+        DocLS["Документ.<br/>ЛицевыеСчета<br/>Генерация<br/>20-зн. счетов"]
         SprLS[("Справочник.<br/>ЛицевыеСчета<br/>(Субконто 3)")]
         MOEX -->|"Параметры и<br/>номинал линкера"| SprCB
         MOEX -->|"Купонные<br/>периоды"| RegKupons
@@ -49,26 +49,26 @@ flowchart TD
 
     subgraph Trade["2. Размещение выпуска · Т0 и Т+"]
         DealChoice{"Тип расчётов<br/>при размещении"}
-        DocZabalans["ПродажаСЦБЗабаланс<br/>Дт 93301/93302 — Кт 96303"]
-        DocSale["Документ. ПродажаСЦБ<br/>ОбъектУчета / Транш"]
-        DocEPS["ГрафикАмортизацииСЦБ<br/>Лин. дисконт + Plug ЭПС"]
-        RegTekSved[("ТекущиеСведения<br/>ПоОбъектуУчета")]
-        PostSale["Проводки Т+<br/>Дт 47408 — Кт 520xx/52901<br/>Дисконт/Премия + НКД"]
+        DocZabalans["ПродажаСЦБ<br/>Забаланс<br/>Дт 93301/93302<br/>Кт 96303"]
+        DocSale["Документ.<br/>ПродажаСЦБ<br/>ОбъектУчета /<br/>Транш"]
+        DocEPS["График<br/>АмортизацииСЦБ<br/>Лин. дисконт +<br/>Plug ЭПС"]
+        RegTekSved[("Текущие<br/>Сведения<br/>ПоОбъекту<br/>Учета")]
+        PostSale["Проводки Т+<br/>Дт 47408 — Кт 520xx<br/>Дисконт/Премия<br/>+ НКД"]
         DocVypusk --> DealChoice
         DealChoice -->|"Сделка Т+"| DocZabalans
         DocZabalans -->|"Создаёт Т+"| DocSale
-        DealChoice -->|"Прямая сделка Т0"| DocSale
+        DealChoice -->|"Прямая Т0"| DocSale
         DocSale -->|"Расчёт ЭПС"| DocEPS
         DocSale -->|"Открытие транша"| RegTekSved
         DocSale --> PostSale
     end
 
     subgraph EOD["3. Закрытие операционного дня · 604-П"]
-        Reglament["Обработка.<br/>УправлениеПортфелем"]
-        StepSrok["ИзменениеСрокаПоСЦБ<br/>52005 → 52004 → 52001"]
-        StepReval["ПереоценкаВалюты<br/>Курс Биржевой → 70601/70606"]
-        StepNach["НачисленияПоСЦБ<br/>Купон: 70606 → 52501<br/>Дисконт: 70606 → …002<br/>Plug: 47446/47451<br/>К исполнению → 524xx"]
-        StepVypl["ПогашенияИВыплаты<br/>Дт 52401/52402 — Кт 47407<br/>Линкер: +47446 → 52401"]
+        Reglament["Обработка.<br/>Управление<br/>Портфелем"]
+        StepSrok["Изменение<br/>СрокаПоСЦБ<br/>52005 → 52004<br/>→ 52001"]
+        StepReval["Переоценка<br/>Валюты<br/>Курс Биржевой<br/>→ 70601/70606"]
+        StepNach["Начисления<br/>ПоСЦБ<br/>Купон: 70606<br/>→ 52501<br/>Дисконт: 70606<br/>→ …002<br/>Plug: 47446/<br/>47451<br/>К исполнению<br/>→ 524xx"]
+        StepVypl["Погашения<br/>ИВыплаты<br/>Дт 52401/52402<br/>Кт 47407<br/>Линкер:<br/>+47446 → 52401"]
         RegTekSved --> Reglament
         Reglament --> StepSrok
         Reglament --> StepReval
@@ -77,18 +77,18 @@ flowchart TD
     end
 
     subgraph Buyback["4. Досрочный выкуп и шлюз АБС"]
-        DocVykup["Документ. ВыкупСЦБ<br/>ФИФО/ЛИФО через 52999"]
-        RegBuh[("РегистрБухгалтерии.<br/>Хозрасчетный")]
+        DocVykup["Документ.<br/>ВыкупСЦБ<br/>ФИФО/ЛИФО<br/>через 52999"]
+        RegBuh[("Регистр<br/>Бухгалтерии.<br/>Хозрасчетный")]
         ABS["Внешняя АБС<br/>Корсчета 30102"]
         RegTekSved -.-> DocVykup
         DocVykup --> RegBuh
-        RegBuh <-->|"Транзит 47408/47407<br/>(только обороты)"| ABS
+        RegBuh <-->|"Транзит 47408/<br/>47407<br/>(только обороты)"| ABS
     end
 
     class MOEX ext
     class ABS ext
     class SprCB,RegKupons,SprLS,RegTekSved,RegBuh reg
-    class DocVypusk,DocLS,DocSale,DocEPS,PostSale,DocVykup,DocZabalans,StepNach,StepVypl doc
+    class DocVypusk,DocLS,DocSale,PostSale,DocZabalans,StepNach,StepVypl doc
     class StepSrok,StepReval,Reglament proc
     class DocEPS docr
 
