@@ -7,43 +7,91 @@
 ## 1. Схема потоков документов и процессов (Жизненный цикл выпуска)
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '12px'}, 'flowchart': {'nodeSpacing': 25, 'rankSpacing': 30, 'padding': 16, 'htmlLabels': true}}}%%
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'fontSize': '12px',
+    'fontFamily': 'Segoe UI, Arial, sans-serif',
+    'primaryColor': '#f6f8fc',
+    'primaryBorderColor': '#7f9cc4',
+    'lineColor': '#5a7396',
+    'edgeLabelBackground': '#ffffff'
+  },
+  'flowchart': {
+    'htmlLabels': true,
+    'nodeSpacing': 45,
+    'rankSpacing': 50,
+    'padding': 14,
+    'curve': 'basis'
+  }
+}}%%
 flowchart TD
-    subgraph Init["1. Подготовка выпуска и счетов (809-П)"]
-        MOEX["MOEX ISS API<br/>ФМ_ИнтеграцияISS&nbsp;&nbsp;&nbsp;"]
-        MOEX -->|Параметры и<br/>номинал линкера| SprCB[("Справочник.<br/>СобственныеЦБ&nbsp;&nbsp;&nbsp;")]
-        MOEX -->|Купонные<br/>периоды| RegKupons[("РегистрСведений.<br/>ГрафикКупонов&nbsp;&nbsp;&nbsp;")]
-        SprCB --> DocVypusk["Документ. ВыпускСЦБ<br/>Дт 90701 — Кт 99999&nbsp;&nbsp;&nbsp;"]
-        DocVypusk -->|На основании| DocLS["Документ. ЛицевыеСчета<br/>Генерация 20-зн. счетов&nbsp;&nbsp;&nbsp;"]
-        DocLS -->|Создаёт счета| SprLS[("Справочник. ЛицевыеСчета<br/>(Субконто 3)&nbsp;&nbsp;&nbsp;")]
+
+    classDef reg fill:#eef3fa,stroke:#7f9cc4,stroke-width:1.2px;
+    classDef doc fill:#fff8e8,stroke:#d4b350,stroke-width:1.2px;
+    classDef proc fill:#eafaf0,stroke:#4f9d69,stroke-width:1.4px;
+    classDef ext fill:#fdf0f0,stroke:#c46a6a,stroke-width:1.2px;
+    classDef docr fill:#fff8e8,stroke:#d4b350,stroke-width:1.2px,stroke-dasharray:4 3;
+
+    subgraph Init["1. Подготовка выпуска и счетов · 809-П"]
+        MOEX["MOEX ISS API<br/>ФМ_ИнтеграцияISS"]
+        SprCB[("Справочник.<br/>СобственныеЦБ")]
+        RegKupons[("РегистрСведений.<br/>ГрафикКупонов")]
+        DocVypusk["Документ. ВыпускСЦБ<br/>Дт 90701 — Кт 99999"]
+        DocLS["Документ. ЛицевыеСчета<br/>Генерация 20-зн. счетов"]
+        SprLS[("Справочник.<br/>ЛицевыеСчета<br/>(Субконто 3)")]
+        MOEX -->|"Параметры и<br/>номинал линкера"| SprCB
+        MOEX -->|"Купонные<br/>периоды"| RegKupons
+        SprCB --> DocVypusk
+        DocVypusk -->|"На основании"| DocLS
+        DocLS -->|"Создаёт счета"| SprLS
     end
 
-    subgraph Trade["2. Размещение выпуска (Т0 и Т+)"]
-        DocVypusk --> DealChoice{"Тип расчётов<br/>при размещении"}
-        DealChoice -->|Сделка Т+| DocZabalans["ПродажаСЦБЗабаланс<br/>Дт 93301/93302 — Кт 96303&nbsp;&nbsp;&nbsp;"]
-        DocZabalans -->|Создаёт Т+| DocSale["Документ. ПродажаСЦБ<br/>ОбъектУчета / Транш&nbsp;&nbsp;&nbsp;"]
-        DealChoice -->|Прямая сделка Т0| DocSale
-
-        DocSale -->|Расчёт ЭПС| DocEPS["ГрафикАмортизацииСЦБ<br/>Лин. дисконт + Plug ЭПС&nbsp;&nbsp;&nbsp;"]
-        DocSale -->|Открытие транша| RegTekSved[("ТекущиеСведения<br/>ПоОбъектуУчета&nbsp;&nbsp;&nbsp;")]
-        DocSale -->|Проводки Т+| PostSale["Дт 47408 — Кт 520xx/52901<br/>Дисконт / Премия + НКД&nbsp;&nbsp;&nbsp;"]
+    subgraph Trade["2. Размещение выпуска · Т0 и Т+"]
+        DealChoice{"Тип расчётов<br/>при размещении"}
+        DocZabalans["ПродажаСЦБЗабаланс<br/>Дт 93301/93302 — Кт 96303"]
+        DocSale["Документ. ПродажаСЦБ<br/>ОбъектУчета / Транш"]
+        DocEPS["ГрафикАмортизацииСЦБ<br/>Лин. дисконт + Plug ЭПС"]
+        RegTekSved[("ТекущиеСведения<br/>ПоОбъектуУчета")]
+        PostSale["Проводки Т+<br/>Дт 47408 — Кт 520xx/52901<br/>Дисконт/Премия + НКД"]
+        DocVypusk --> DealChoice
+        DealChoice -->|"Сделка Т+"| DocZabalans
+        DocZabalans -->|"Создаёт Т+"| DocSale
+        DealChoice -->|"Прямая сделка Т0"| DocSale
+        DocSale -->|"Расчёт ЭПС"| DocEPS
+        DocSale -->|"Открытие транша"| RegTekSved
+        DocSale --> PostSale
     end
 
-    subgraph EOD["3. Закрытие операционного дня (604-П)"]
-        RegTekSved --> Reglament["Обработка.<br/>УправлениеПортфелем&nbsp;&nbsp;&nbsp;"]
-        Reglament --> StepSrok["ИзменениеСрокаПоСЦБ<br/>52005 → 52004 → 52001&nbsp;&nbsp;&nbsp;"]
-        Reglament --> StepReval["ПереоценкаВалюты<br/>Курс Биржевой → 70601/70606&nbsp;&nbsp;&nbsp;"]
-        Reglament --> StepNach["НачисленияПоСЦБ<br/>Купон: 70606 → 52501<br/>Дисконт: 70606 → ...002<br/>Plug: 47446 / 47451<br/>К исполнению → 524xx&nbsp;&nbsp;&nbsp;"]
-        StepNach --> StepVypl["ПогашенияИВыплаты<br/>Дт 52401/52402 — Кт 47407<br/>Линкер: + 47446 → 52401&nbsp;&nbsp;&nbsp;"]
+    subgraph EOD["3. Закрытие операционного дня · 604-П"]
+        Reglament["Обработка.<br/>УправлениеПортфелем"]
+        StepSrok["ИзменениеСрокаПоСЦБ<br/>52005 → 52004 → 52001"]
+        StepReval["ПереоценкаВалюты<br/>Курс Биржевой → 70601/70606"]
+        StepNach["НачисленияПоСЦБ<br/>Купон: 70606 → 52501<br/>Дисконт: 70606 → …002<br/>Plug: 47446/47451<br/>К исполнению → 524xx"]
+        StepVypl["ПогашенияИВыплаты<br/>Дт 52401/52402 — Кт 47407<br/>Линкер: +47446 → 52401"]
+        RegTekSved --> Reglament
+        Reglament --> StepSrok
+        Reglament --> StepReval
+        Reglament --> StepNach
+        StepNach --> StepVypl
     end
 
     subgraph Buyback["4. Досрочный выкуп и шлюз АБС"]
-        RegTekSved -.-> DocVykup["Документ. ВыкупСЦБ<br/>ФИФО / ЛИФО через 52999&nbsp;&nbsp;&nbsp;"]
-        PostSale & StepSrok & StepReval & StepVypl & DocVykup --> RegBuh[("РегистрБухгалтерии.<br/>Хозрасчетный&nbsp;&nbsp;&nbsp;")]
-        RegBuh <-->|"Транзит 47408 / 47407<br/>(Только обороты)"| ABS["Внешняя АБС<br/>Корсчета 30102&nbsp;&nbsp;&nbsp;"]
+        DocVykup["Документ. ВыкупСЦБ<br/>ФИФО/ЛИФО через 52999"]
+        RegBuh[("РегистрБухгалтерии.<br/>Хозрасчетный")]
+        ABS["Внешняя АБС<br/>Корсчета 30102"]
+        RegTekSved -.-> DocVykup
+        DocVykup --> RegBuh
+        RegBuh <-->|"Транзит 47408/47407<br/>(только обороты)"| ABS
     end
 
-    DocEPS -.-> StepNach
+    class MOEX ext
+    class ABS ext
+    class SprCB,RegKupons,SprLS,RegTekSved,RegBuh reg
+    class DocVypusk,DocLS,DocSale,DocEPS,PostSale,DocVykup,DocZabalans,StepNach,StepVypl doc
+    class StepSrok,StepReval,Reglament proc
+    class DocEPS docr
+
 ```
 
 
